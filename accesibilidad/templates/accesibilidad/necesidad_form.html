@@ -1,0 +1,199 @@
+{% extends "invetario/base.html" %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<style>
+    :root {
+        --inv-pink: #f472b6;
+        --inv-pink-dark: #db2777;
+        --panel-bg: rgba(15, 23, 42, 0.8);
+        --bg-dark: #0f172a;
+    }
+
+    /* 1. CONTENEDOR FULLSCREEN */
+    .form-wrapper {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: var(--bg-dark);
+        display: flex;
+        flex-direction: column;
+        color: #fff;
+        overflow: hidden;
+    }
+
+    /* 2. HEADER SUPERIOR ESTANDARIZADO */
+    .form-header {
+        height: 70px;
+        padding: 0 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        flex-shrink: 0;
+    }
+
+    .form-header h2 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(135deg, #fff 0%, var(--inv-pink) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* 3. ÁREA DE FORMULARIO */
+    .form-scroll-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 60px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        background: radial-gradient(circle at top center, rgba(244, 114, 182, 0.05), transparent);
+    }
+
+    .glass-form-card {
+        width: 100%;
+        max-width: 600px;
+        background: var(--panel-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 4. CAMPOS DJANGO */
+    .glass-form-card form p {
+        margin-bottom: 25px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Estilo especial para el checkbox de "Solucionada" */
+    .glass-form-card form p:has(input[type="checkbox"]) {
+        flex-direction: row;
+        align-items: center;
+        gap: 15px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .glass-form-card label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--inv-pink);
+        margin-bottom: 8px;
+        letter-spacing: 1px;
+    }
+
+    .glass-form-card input[type="text"],
+    .glass-form-card input[type="date"],
+    .glass-form-card textarea,
+    .glass-form-card select {
+        background: rgba(0, 0, 0, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 12px !important;
+        padding: 14px 18px !important;
+        color: #fff !important;
+        font-size: 0.95rem !important;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .glass-form-card input:focus, 
+    .glass-form-card textarea:focus {
+        border-color: var(--inv-pink) !important;
+        outline: none !important;
+        background: rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* 5. BOTONES ESTANDARIZADOS (12px 28px) */
+    .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-base {
+        padding: 12px 28px; /* Tamaño estandarizado */
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        transition: background 0.2s;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--inv-pink), #f43f5e);
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(135deg, #f43f5e, var(--inv-pink));
+    }
+
+    .btn-cancel {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .back-btn {
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .back-btn:hover { color: #fff; }
+</style>
+
+<div class="form-wrapper">
+    <header class="form-header">
+        <a href="{% url 'accesibilidad:necesidad_listar' %}" class="back-btn">
+            <span style="font-size: 1.2rem;">‹</span> Lista de Necesidades
+        </a>
+        <h2>{% if form.instance.pk %}Editar{% else %}Reportar{% endif %} Necesidad</h2>
+        <div style="width: 100px;"></div>
+    </header>
+
+    <main class="form-scroll-area">
+        <div class="glass-form-card">
+            <form method="post">
+                {% csrf_token %}
+                
+                {{ form.as_p }}
+
+                <div class="form-footer">
+                    <a href="{% url 'accesibilidad:necesidad_listar' %}" class="btn-base btn-cancel">Cancelar</a>
+                    <button type="submit" class="btn-base btn-save">
+                        💾 Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "invetario/base.html" %}
+
+{% block titulo %}Eliminar Necesidad{% endblock %}
+
+{% block contenido %}
+<style>
+    :root {
+        --inv-danger: #ef4444;
+        --panel-bg: rgba(15, 23, 42, 0.9);
+        --bg-dark: #0f172a;
+    }
+
+    /* 1. CONTENEDOR FULLSCREEN */
+    .delete-viewport {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: var(--bg-dark);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        z-index: 1000;
+    }
+
+    /* 2. TARJETA DE CRISTAL */
+    .confirm-card {
+        width: 100%;
+        max-width: 550px;
+        background: var(--panel-bg);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 28px;
+        padding: 45px;
+        text-align: center;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6), 0 0 20px rgba(239, 68, 68, 0.05);
+    }
+
+    .warning-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .confirm-card h1 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        letter-spacing: -1px;
+    }
+
+    .confirm-card p {
+        color: #94a3b8;
+        margin-bottom: 30px;
+    }
+
+    /* 3. RECUADRO DE INFO DEL OBJETO */
+    .object-preview {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 35px;
+        text-align: left;
+    }
+
+    .preview-row {
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .preview-row strong {
+        color: #f472b6; /* Rosa de necesidades */
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .preview-row span {
+        color: #fff;
+        font-weight: 500;
+    }
+
+    /* 4. ACCIONES Y BOTONES (12px 28px estandarizado) */
+    .action-area {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .btn-std {
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        transition: background 0.2s;
+    }
+
+    .btn-danger {
+        background: var(--inv-danger);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+<div class="delete-viewport">
+    <div class="confirm-card">
+        <span class="warning-icon">⚠️</span>
+        <h1>Eliminar Necesidad</h1>
+        <p>Esta acción no se puede deshacer. ¿Confirmas la eliminación?</p>
+
+        <div class="object-preview">
+            <div class="preview-row">
+                <strong>Descripción del Problema</strong>
+                <span>{{ object.descripcion }}</span>
+            </div>
+            <div class="preview-row">
+                <strong>Estado Actual</strong>
+                <span>{{ object.solucionada|yesno:"Solucionada,Pendiente de Revisión" }}</span>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="action-area">
+                <a href="{% url 'accesibilidad:necesidad_listar' %}" class="btn-std btn-back">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn-std btn-danger">
+                    🗑️ Eliminar Definitivamente
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends "invetario/base.html" %}
+
+{% block titulo %}Lista de Necesidades{% endblock %}
+
+{% block contenido %}
+<style>
+    :root {
+        --inv-pink: #f472b6; /* Acento para Necesidades */
+        --inv-blue: #3b82f6;
+        --inv-danger: #ef4444;
+        --panel-bg: rgba(15, 23, 42, 0.7);
+        --bg-dark: #0f172a;
+    }
+
+    /* 1. ESTRUCTURA FULLSCREEN */
+    .viewport-container {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-dark);
+        color: #fff;
+    }
+
+    /* 2. HEADER */
+    .top-bar {
+        height: 70px;
+        padding: 0 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        flex-shrink: 0;
+    }
+
+    .top-bar h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(135deg, #fff 0%, var(--inv-pink) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* 3. WORKSPACE GRID */
+    .workspace {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    .info-sidebar {
+        padding: 30px;
+        background: rgba(0, 0, 0, 0.2);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-card {
+        background: var(--panel-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+    }
+
+    .status-card label { font-size: 0.65rem; color: var(--inv-pink); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+    .status-card .count { display: block; font-size: 2rem; font-weight: 800; margin-top: 5px; }
+
+    /* 4. TABLA DE DATOS */
+    .data-view {
+        padding: 40px;
+        overflow-y: auto;
+    }
+
+    .glass-table-wrapper {
+        background: var(--panel-bg);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+    }
+
+    .premium-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .premium-table thead th {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 18px 25px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--inv-pink);
+        letter-spacing: 1.5px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        position: sticky;
+        top: 0;
+    }
+
+    .premium-table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .premium-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .premium-table td {
+        padding: 18px 25px;
+        font-size: 0.95rem;
+        color: #cbd5e1;
+    }
+
+    /* Status Badge para Solucionada */
+    .badge-status {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .status-yes { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .status-no { background: rgba(244, 114, 182, 0.1); color: var(--inv-pink); }
+
+    /* 5. BOTONES ESTANDARIZADOS */
+    .btn-main {
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-pink { background: var(--inv-pink); color: #fff; }
+    .btn-pink:hover { background: #f43f5e; }
+
+    .action-group {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-edit { background: rgba(59, 130, 246, 0.1); color: var(--inv-blue); border: 1px solid rgba(59, 130, 246, 0.2); }
+    .btn-edit:hover { background: var(--inv-blue); color: #fff; }
+
+    .btn-delete { background: rgba(239, 68, 68, 0.1); color: var(--inv-danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .btn-delete:hover { background: var(--inv-danger); color: #fff; }
+
+</style>
+
+<div class="viewport-container">
+    <header class="top-bar">
+        <h1>PANEL DE NECESIDADES</h1>
+        <div class="actions">
+            <a href="/" class="btn-main" style="background: rgba(255,255,255,0.05); color: #fff;">🏠 Menú</a>
+            <a href="{% url 'accesibilidad:necesidad_crear' %}" class="btn-main btn-pink">➕ Nueva Necesidad</a>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="info-sidebar">
+            <div class="status-card">
+                <label>Total Reportes</label>
+                <span class="count">{{ object_list|length }}</span>
+            </div>
+            <div style="padding: 20px; border-radius: 12px; background: rgba(244, 114, 182, 0.05); border: 1px solid rgba(244, 114, 182, 0.1);">
+                <p style="font-size: 0.75rem; color: #94a3b8; margin: 0;">Registro de brechas de accesibilidad y problemas por solucionar.</p>
+            </div>
+        </aside>
+
+        <section class="data-view">
+            <div class="glass-table-wrapper">
+                <table class="premium-table">
+                    <thead>
+                        <tr>
+                            <th>Descripción del Problema</th>
+                            <th>Fecha de Reporte</th>
+                            <th>Estado</th>
+                            <th style="text-align: right;">Gestión</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for necesidad in object_list %}
+                        <tr>
+                            <td style="color: #fff; font-weight: 600; max-width: 450px;">{{ necesidad.descripcion }}</td>
+                            <td style="color: #94a3b8; font-family: monospace;">{{ necesidad.fecha_reportada|date:"d M Y" }}</td>
+                            <td>
+                                {% if necesidad.solucionada %}
+                                    <span class="badge-status status-yes">Resuelto</span>
+                                {% else %}
+                                    <span class="badge-status status-no">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="action-group">
+                                <a href="{% url 'accesibilidad:necesidad_editar' necesidad.id %}" class="action-btn btn-edit">Editar</a>
+                                <a href="{% url 'accesibilidad:necesidad_eliminar' necesidad.id %}" class="action-btn btn-delete" onclick="return confirm('¿Deseas eliminar este registro?')">Eliminar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 80px; color: #64748b;">
+                                No se han registrado necesidades actualmente.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends "invetario/base.html" %}
+
+{% block titulo %}Lista de Recursos{% endblock %}
+
+{% block contenido %}
+<style>
+    :root {
+        --inv-green: #10b981;
+        --inv-blue: #3b82f6;
+        --inv-danger: #ef4444;
+        --panel-bg: rgba(15, 23, 42, 0.7);
+    }
+
+    /* 1. LAYOUT EDGE-TO-EDGE */
+    .viewport-container {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #0f172a; /* Fondo ultra oscuro profundo */
+        color: #fff;
+    }
+
+    /* 2. HEADER TIPO DASHBOARD */
+    .top-bar {
+        height: 70px;
+        padding: 0 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+    }
+
+    .top-bar h1 {
+        font-size: 1.5;
+        font-weight: 800;
+        margin: 0;
+        background: linear-gradient(135deg, #fff 0%, var(--inv-blue) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* 3. ÁREA DE CONTENIDO DIVIDIDA */
+    .workspace {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    /* Sidebar informativo */
+    .info-sidebar {
+        padding: 30px;
+        background: rgba(0, 0, 0, 0.2);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-card {
+        background: var(--panel-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+    }
+
+    .status-card label { font-size: 0.65rem; color: var(--inv-blue); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+    .status-card .count { display: block; font-size: 2rem; font-weight: 800; margin-top: 5px; }
+
+    /* 4. TABLA PROFESIONAL */
+    .data-view {
+        padding: 40px;
+        overflow-y: auto;
+    }
+
+    .glass-table-wrapper {
+        background: var(--panel-bg);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+    }
+
+    .resource-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .resource-table thead th {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 18px 25px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--inv-blue);
+        letter-spacing: 1.5px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .resource-table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .resource-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .resource-table td {
+        padding: 18px 25px;
+        font-size: 0.95rem;
+        color: #cbd5e1;
+    }
+
+    /* 5. BOTONES DE ACCIÓN */
+    .btn {
+        padding: 15px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+    }
+
+    .btn-add { background: var(--inv-blue); color: #fff; }
+    .btn-add:hover { background: #5a9bff; }
+
+    .action-group {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-edit { background: rgba(59, 130, 246, 0.1); color: var(--inv-blue); border: 1px solid rgba(59, 130, 246, 0.2); }
+    .btn-edit:hover { background: var(--inv-blue); color: #fff; }
+
+    .btn-delete { background: rgba(239, 68, 68, 0.1); color: var(--inv-danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .btn-delete:hover { background: var(--inv-danger); color: #fff; }
+
+    .badge-qty {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--inv-green);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-weight: 700;
+    }
+</style>
+
+<div class="viewport-container">
+    <header class="top-bar">
+        <h1>RECURSOS DE ACCESIBILIDAD</h1>
+        <div class="actions">
+            <a href="/" class="btn" style="background: rgba(255,255,255,0.05); color: #fff; margin-right: 10px;">🏠 Inicio</a>
+            <a href="{% url 'accesibilidad:recurso_crear' %}" class="btn btn-add">➕ Agregar Recurso</a>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <aside class="info-sidebar">
+            <div class="status-card">
+                <label>Recursos Registrados</label>
+                <span class="count">{{ object_list|length }}</span>
+            </div>
+            <div style="padding: 20px; border-radius: 12px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.1);">
+                <p style="font-size: 0.75rem; color: #94a3b8; margin: 0;">Módulo de gestión para recursos técnicos y de apoyo.</p>
+            </div>
+        </aside>
+
+        <section class="data-view">
+            <div class="glass-table-wrapper">
+                <table class="resource-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre del Recurso</th>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th style="text-align: right;">Acciones de Gestión</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for recurso in object_list %}
+                        <tr id="recurso-{{ recurso.id }}">
+                            <td style="color: #fff; font-weight: 700;">{{ recurso.nombre }}</td>
+                            <td style="max-width: 400px; color: #94a3b8;">{{ recurso.descripcion }}</td>
+                            <td><span class="badge-qty">{{ recurso.cantidad }}</span></td>
+                            <td class="action-group">
+                                <a href="{% url 'accesibilidad:recurso_editar' recurso.id %}" class="action-btn btn-edit">Editar</a>
+                                <a href="{% url 'accesibilidad:recurso_eliminar' recurso.id %}" class="action-btn btn-delete" onclick="return confirm('¿Seguro de eliminar este recurso?')">Eliminar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 60px; color: #64748b;">
+                                No hay recursos registrados en el sistema.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+{% endblock %}

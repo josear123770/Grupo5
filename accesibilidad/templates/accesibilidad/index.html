@@ -1,0 +1,154 @@
+{% extends "invetario/base.html" %}
+{% load static %}
+
+{% block titulo %}Panel de Accesibilidad{% endblock %}
+
+{% block contenido %}
+<style>
+    :root {
+        --inv-blue: #3b82f6;
+        --inv-pink: #f472b6;
+        --bg-dark: #0f172a;
+        --panel-bg: rgba(30, 41, 59, 0.7);
+    }
+
+    /* 1. CONTENEDOR FULLSCREEN */
+    .menu-viewport {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: var(--bg-dark);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+    }
+
+    /* 2. ENCABEZADO */
+    .menu-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .menu-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        background: linear-gradient(135deg, var(--inv-blue) 0%, var(--inv-pink) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+    }
+
+    .menu-header p {
+        color: #64748b;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    /* 3. GRID DE TARJETAS DE SELECCIÓN */
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 320px);
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+
+    .menu-card {
+        background: var(--panel-bg);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 40px;
+        text-align: center;
+        text-decoration: none;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .card-recursos { border-bottom: 4px solid var(--inv-blue); }
+    .card-recursos:hover { 
+        border-color: var(--inv-blue);
+        box-shadow: 0 20px 40px -10px rgba(59, 130, 246, 0.2);
+    }
+
+    .card-necesidades { border-bottom: 4px solid var(--inv-pink); }
+    .card-necesidades:hover { 
+        border-color: var(--inv-pink);
+        box-shadow: 0 20px 40px -10px rgba(244, 114, 182, 0.2);
+    }
+
+    .card-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+
+    .menu-card h3 {
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .menu-card span {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+    /* 4. BOTÓN VOLVER ESTANDARIZADO (12px 28px) */
+    .btn-back-main {
+        padding: 12px 28px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+    }
+
+    .btn-back-main:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 700px) {
+        .menu-grid { grid-template-columns: 1fr; width: 90%; }
+    }
+</style>
+
+<div class="menu-viewport">
+    <div class="menu-header">
+        <p>Gestión de Inclusión</p>
+        <h1>Accesibilidad</h1>
+    </div>
+
+    <div class="menu-grid">
+        <a href="{% url 'accesibilidad:recurso_listar' %}" class="menu-card card-recursos">
+            <div class="card-icon">🛠️</div>
+            <h3>Recursos</h3>
+            <span>Gestione inventario técnico, herramientas y apoyos disponibles.</span>
+        </a>
+
+        <a href="{% url 'accesibilidad:necesidad_listar' %}" class="menu-card card-necesidades">
+            <div class="card-icon">📋</div>
+            <h3>Necesidades</h3>
+            <span>Reporte problemas, brechas y requerimientos del sistema.</span>
+        </a>
+    </div>
+
+    <a href="{% url 'index' %}" class="btn-back-main">
+        ⬅ Volver al menú principal
+    </a>
+</div>
+{% endblock %}
